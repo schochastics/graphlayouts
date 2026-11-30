@@ -90,14 +90,28 @@ BEGIN_RCPP
 END_RCPP
 }
 // reweighting
-NumericVector reweighting(IntegerMatrix el, List N_ranks);
-RcppExport SEXP _graphlayouts_reweighting(SEXP elSEXP, SEXP N_ranksSEXP) {
+NumericVector reweighting(IntegerMatrix el, NumericVector w, int n);
+RcppExport SEXP _graphlayouts_reweighting(SEXP elSEXP, SEXP wSEXP, SEXP nSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< IntegerMatrix >::type el(elSEXP);
-    Rcpp::traits::input_parameter< List >::type N_ranks(N_ranksSEXP);
-    rcpp_result_gen = Rcpp::wrap(reweighting(el, N_ranks));
+    Rcpp::traits::input_parameter< NumericVector >::type w(wSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(reweighting(el, w, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// umst_edges
+LogicalVector umst_edges(IntegerMatrix el, NumericVector w, int n);
+RcppExport SEXP _graphlayouts_umst_edges(SEXP elSEXP, SEXP wSEXP, SEXP nSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type el(elSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type w(wSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    rcpp_result_gen = Rcpp::wrap(umst_edges(el, w, n));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -199,7 +213,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_graphlayouts_criterion_line_straightness", (DL_FUNC) &_graphlayouts_criterion_line_straightness, 0},
     {"_graphlayouts_criterion_octilinearity", (DL_FUNC) &_graphlayouts_criterion_octilinearity, 2},
     {"_graphlayouts_layout_as_metro_iter", (DL_FUNC) &_graphlayouts_layout_as_metro_iter, 9},
-    {"_graphlayouts_reweighting", (DL_FUNC) &_graphlayouts_reweighting, 2},
+    {"_graphlayouts_reweighting", (DL_FUNC) &_graphlayouts_reweighting, 3},
+    {"_graphlayouts_umst_edges", (DL_FUNC) &_graphlayouts_umst_edges, 3},
     {"_graphlayouts_sparseStress", (DL_FUNC) &_graphlayouts_sparseStress, 6},
     {"_graphlayouts_stress", (DL_FUNC) &_graphlayouts_stress, 3},
     {"_graphlayouts_stress_major", (DL_FUNC) &_graphlayouts_stress_major, 6},

@@ -25,8 +25,12 @@ layout_as_metro_iter <- function(adj, el, adj_deg2, xy, bbox, l, gr, w, bsize) {
     .Call(`_graphlayouts_layout_as_metro_iter`, adj, el, adj_deg2, xy, bbox, l, gr, w, bsize)
 }
 
-reweighting <- function(el, N_ranks) {
-    .Call(`_graphlayouts_reweighting`, el, N_ranks)
+reweighting <- function(el, w, n) {
+    .Call(`_graphlayouts_reweighting`, el, w, n)
+}
+
+umst_edges <- function(el, w, n) {
+    .Call(`_graphlayouts_umst_edges`, el, w, n)
 }
 
 sparseStress <- function(y, D, Rp, pivots, A, maxIter) {
