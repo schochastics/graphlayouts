@@ -132,6 +132,35 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// count_crossings
+int count_crossings(NumericMatrix xy, IntegerMatrix el);
+RcppExport SEXP _graphlayouts_count_crossings(SEXP xySEXP, SEXP elSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type xy(xySEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type el(elSEXP);
+    rcpp_result_gen = Rcpp::wrap(count_crossings(xy, el));
+    return rcpp_result_gen;
+END_RCPP
+}
+// spx_major
+NumericMatrix spx_major(NumericMatrix y, NumericMatrix W, NumericMatrix D, IntegerMatrix el, double K, int iter, double tol);
+RcppExport SEXP _graphlayouts_spx_major(SEXP ySEXP, SEXP WSEXP, SEXP DSEXP, SEXP elSEXP, SEXP KSEXP, SEXP iterSEXP, SEXP tolSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type el(elSEXP);
+    Rcpp::traits::input_parameter< double >::type K(KSEXP);
+    Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    rcpp_result_gen = Rcpp::wrap(spx_major(y, W, D, el, K, iter, tol));
+    return rcpp_result_gen;
+END_RCPP
+}
 // stress
 double stress(NumericMatrix x, NumericMatrix W, NumericMatrix D);
 RcppExport SEXP _graphlayouts_stress(SEXP xSEXP, SEXP WSEXP, SEXP DSEXP) {
@@ -217,6 +246,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_graphlayouts_reweighting", (DL_FUNC) &_graphlayouts_reweighting, 3},
     {"_graphlayouts_umst_edges", (DL_FUNC) &_graphlayouts_umst_edges, 3},
     {"_graphlayouts_sparseStress", (DL_FUNC) &_graphlayouts_sparseStress, 8},
+    {"_graphlayouts_count_crossings", (DL_FUNC) &_graphlayouts_count_crossings, 2},
+    {"_graphlayouts_spx_major", (DL_FUNC) &_graphlayouts_spx_major, 7},
     {"_graphlayouts_stress", (DL_FUNC) &_graphlayouts_stress, 3},
     {"_graphlayouts_stress_major", (DL_FUNC) &_graphlayouts_stress_major, 6},
     {"_graphlayouts_stress_radii", (DL_FUNC) &_graphlayouts_stress_radii, 5},
