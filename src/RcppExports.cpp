@@ -11,80 +11,6 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// constrained_stress
-double constrained_stress(NumericMatrix x, NumericMatrix W, NumericMatrix D);
-RcppExport SEXP _graphlayouts_constrained_stress(SEXP xSEXP, SEXP WSEXP, SEXP DSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type x(xSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    rcpp_result_gen = Rcpp::wrap(constrained_stress(x, W, D));
-    return rcpp_result_gen;
-END_RCPP
-}
-// constrained_stress_major
-NumericMatrix constrained_stress_major(NumericMatrix y, int dim, NumericMatrix W, NumericMatrix D, int iter, double tol);
-RcppExport SEXP _graphlayouts_constrained_stress_major(SEXP ySEXP, SEXP dimSEXP, SEXP WSEXP, SEXP DSEXP, SEXP iterSEXP, SEXP tolSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
-    Rcpp::traits::input_parameter< int >::type dim(dimSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(constrained_stress_major(y, dim, W, D, iter, tol));
-    return rcpp_result_gen;
-END_RCPP
-}
-// fixed_stress_major
-NumericMatrix fixed_stress_major(NumericMatrix y, NumericMatrix fixedCoords, NumericMatrix W, NumericMatrix D, int iter, double tol);
-RcppExport SEXP _graphlayouts_fixed_stress_major(SEXP ySEXP, SEXP fixedCoordsSEXP, SEXP WSEXP, SEXP DSEXP, SEXP iterSEXP, SEXP tolSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type fixedCoords(fixedCoordsSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(fixed_stress_major(y, fixedCoords, W, D, iter, tol));
-    return rcpp_result_gen;
-END_RCPP
-}
-// constrained_stress3D
-double constrained_stress3D(NumericMatrix x, NumericMatrix W, NumericMatrix D);
-RcppExport SEXP _graphlayouts_constrained_stress3D(SEXP xSEXP, SEXP WSEXP, SEXP DSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type x(xSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    rcpp_result_gen = Rcpp::wrap(constrained_stress3D(x, W, D));
-    return rcpp_result_gen;
-END_RCPP
-}
-// constrained_stress_major3D
-NumericMatrix constrained_stress_major3D(NumericMatrix y, int dim, NumericMatrix W, NumericMatrix D, int iter, double tol);
-RcppExport SEXP _graphlayouts_constrained_stress_major3D(SEXP ySEXP, SEXP dimSEXP, SEXP WSEXP, SEXP DSEXP, SEXP iterSEXP, SEXP tolSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
-    Rcpp::traits::input_parameter< int >::type dim(dimSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(constrained_stress_major3D(y, dim, W, D, iter, tol));
-    return rcpp_result_gen;
-END_RCPP
-}
 // criterion_angular_resolution
 double criterion_angular_resolution(List adj, NumericMatrix xy);
 RcppExport SEXP _graphlayouts_criterion_angular_resolution(SEXP adjSEXP, SEXP xySEXP) {
@@ -219,8 +145,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // stress_major
-NumericMatrix stress_major(NumericMatrix y, NumericMatrix W, NumericMatrix D, int iter, double tol);
-RcppExport SEXP _graphlayouts_stress_major(SEXP ySEXP, SEXP WSEXP, SEXP DSEXP, SEXP iterSEXP, SEXP tolSEXP) {
+NumericMatrix stress_major(NumericMatrix y, NumericMatrix W, NumericMatrix D, int iter, double tol, Nullable<LogicalMatrix> free);
+RcppExport SEXP _graphlayouts_stress_major(SEXP ySEXP, SEXP WSEXP, SEXP DSEXP, SEXP iterSEXP, SEXP tolSEXP, SEXP freeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -229,7 +155,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
     Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(stress_major(y, W, D, iter, tol));
+    Rcpp::traits::input_parameter< Nullable<LogicalMatrix> >::type free(freeSEXP);
+    rcpp_result_gen = Rcpp::wrap(stress_major(y, W, D, iter, tol, free));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -245,51 +172,6 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type r(rSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type tseq(tseqSEXP);
     rcpp_result_gen = Rcpp::wrap(stress_radii(y, W, D, r, tseq));
-    return rcpp_result_gen;
-END_RCPP
-}
-// stress_focus
-NumericMatrix stress_focus(NumericMatrix y, NumericMatrix W, NumericMatrix D, NumericMatrix Z, NumericVector tseq, int iter, double tol);
-RcppExport SEXP _graphlayouts_stress_focus(SEXP ySEXP, SEXP WSEXP, SEXP DSEXP, SEXP ZSEXP, SEXP tseqSEXP, SEXP iterSEXP, SEXP tolSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type Z(ZSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type tseq(tseqSEXP);
-    Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(stress_focus(y, W, D, Z, tseq, iter, tol));
-    return rcpp_result_gen;
-END_RCPP
-}
-// stress3D
-double stress3D(NumericMatrix x, NumericMatrix W, NumericMatrix D);
-RcppExport SEXP _graphlayouts_stress3D(SEXP xSEXP, SEXP WSEXP, SEXP DSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type x(xSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    rcpp_result_gen = Rcpp::wrap(stress3D(x, W, D));
-    return rcpp_result_gen;
-END_RCPP
-}
-// stress_major3D
-NumericMatrix stress_major3D(NumericMatrix y, NumericMatrix W, NumericMatrix D, int iter, double tol);
-RcppExport SEXP _graphlayouts_stress_major3D(SEXP ySEXP, SEXP WSEXP, SEXP DSEXP, SEXP iterSEXP, SEXP tolSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type W(WSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type D(DSEXP);
-    Rcpp::traits::input_parameter< int >::type iter(iterSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(stress_major3D(y, W, D, iter, tol));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -325,11 +207,6 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_graphlayouts_constrained_stress", (DL_FUNC) &_graphlayouts_constrained_stress, 3},
-    {"_graphlayouts_constrained_stress_major", (DL_FUNC) &_graphlayouts_constrained_stress_major, 6},
-    {"_graphlayouts_fixed_stress_major", (DL_FUNC) &_graphlayouts_fixed_stress_major, 6},
-    {"_graphlayouts_constrained_stress3D", (DL_FUNC) &_graphlayouts_constrained_stress3D, 3},
-    {"_graphlayouts_constrained_stress_major3D", (DL_FUNC) &_graphlayouts_constrained_stress_major3D, 6},
     {"_graphlayouts_criterion_angular_resolution", (DL_FUNC) &_graphlayouts_criterion_angular_resolution, 2},
     {"_graphlayouts_criterion_edge_length", (DL_FUNC) &_graphlayouts_criterion_edge_length, 3},
     {"_graphlayouts_criterion_balanced_edge_length", (DL_FUNC) &_graphlayouts_criterion_balanced_edge_length, 2},
@@ -340,11 +217,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_graphlayouts_umst_edges", (DL_FUNC) &_graphlayouts_umst_edges, 3},
     {"_graphlayouts_sparseStress", (DL_FUNC) &_graphlayouts_sparseStress, 6},
     {"_graphlayouts_stress", (DL_FUNC) &_graphlayouts_stress, 3},
-    {"_graphlayouts_stress_major", (DL_FUNC) &_graphlayouts_stress_major, 5},
+    {"_graphlayouts_stress_major", (DL_FUNC) &_graphlayouts_stress_major, 6},
     {"_graphlayouts_stress_radii", (DL_FUNC) &_graphlayouts_stress_radii, 5},
-    {"_graphlayouts_stress_focus", (DL_FUNC) &_graphlayouts_stress_focus, 7},
-    {"_graphlayouts_stress3D", (DL_FUNC) &_graphlayouts_stress3D, 3},
-    {"_graphlayouts_stress_major3D", (DL_FUNC) &_graphlayouts_stress_major3D, 5},
     {"_graphlayouts_equal_angle_layout", (DL_FUNC) &_graphlayouts_equal_angle_layout, 5},
     {"_graphlayouts_equal_daylight_layout", (DL_FUNC) &_graphlayouts_equal_daylight_layout, 5},
     {NULL, NULL, 0}

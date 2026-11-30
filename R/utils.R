@@ -126,14 +126,14 @@ optim_isolates <- function(g, xyz) {
 optim_rotation <- function(g, xyz) {
   D <- igraph::distances(g)
   W <- 1 / D^2
-  smin <- stress3D(xyz, W, D)
+  smin <- stress(xyz, W, D)
   # smin <- stress(xyz[,c(1,3)],W,D)
   amax <- 0
   idx <- which(igraph::V(g)$lvl == 2)
   for (alpha in seq(0, 360, 5)) {
     xyz_new <- xyz
     xyz_new[idx, c(1, 3)] <- layout_rotate(xyz_new[idx, c(1, 3)], alpha)
-    stemp <- stress3D(xyz_new, W, D)
+    stemp <- stress(xyz_new, W, D)
     # stemp <- stress(xyz_new[,c(1,3)],W,D)
     if (stemp < smin) {
       amax <- alpha

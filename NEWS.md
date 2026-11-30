@@ -3,6 +3,12 @@
 * added `layout_as_tree_unrooted()` for unrooted tree/phylogeny layouts with equal-angle, equal-daylight, and patristic-stress algorithms (#102)
 * fixed a bug in `layout_as_backbone()` where the max-prefix Jaccard reweighting ignored each node's top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions
 * `layout_as_backbone()` is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++. `backbone` edge ids are returned as integers
+* fixed `layout_with_fixed_coords()`, which moved the fixed coordinates and never updated the free ones
+* fixed `layout_with_centrality()`: the radial constraint was weighted n-1 times too strongly during optimization. Layouts will change compared to earlier versions
+* stress layouts now give an informative error for zero edge weights instead of returning `NaN` coordinates
+* fixed a spurious warning for stress layouts of graphs with two nodes
+* the initial MDS layout of small graphs (n <= 100) now uses the weighted distances
+* stress majorization is 2-6x faster: all stress layouts now share one C++ kernel that reads matrices in memory order and computes stress during the update step
 
 # graphlayouts 1.2.4
 

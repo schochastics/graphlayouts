@@ -374,3 +374,52 @@ test_that("layout_with_fixed_nodes works", {
   expect_warning(layout_with_fixed_coords(g, matrix(1, 15, 2)))
   expect_error(layout_with_fixed_coords(g, matrix(1, 12, 2)))
 })
+
+test_that("layout_with_fixed_coords keeps fixed coordinates and moves free ones", {
+  set.seed(1)
+  g <- igraph::sample_gnp(20, 0.3)
+  coords <- matrix(NA_real_, 20, 2)
+  coords[1:3, ] <- cbind(c(0, 5, 10), 0)
+  xy <- layout_with_fixed_coords(g, coords)
+  expect_equal(xy[1:3, ], coords[1:3, ])
+  expect_true(all(xy[4:20, ] != 0))
+})
+
+test_that("constrained stress keeps the fixed dimension", {
+  g <- igraph::make_ring(10)
+  coord <- rep(1:5, 2)
+  expect_equal(layout_with_constrained_stress(g, coord, fixdim = "y")[, 2], coord)
+  expect_equal(layout_with_constrained_stress3D(g, coord, fixdim = "z")[, 3], coord)
+})
+
+test_that("zero edge weights give an informative error", {
+  g <- igraph::make_ring(5)
+  expect_error(layout_with_stress(g, weights = c(0, 1, 1, 1, 1)), "positive")
+})
+
+test_that("two-node graphs do not warn", {
+  g <- igraph::make_graph(~ 1 - 2)
+  expect_silent(layout_with_stress(g))
+  expect_silent(xyz <- layout_with_stress3D(g))
+  expect_equal(dim(xyz), c(2, 3))
+})
+
+test_that("stress_radii puts nodes on their radii at t = 1", {
+  g <- igraph::make_ring(8)
+  D <- igraph::distances(g)
+  W <- .stress_weights(D)
+  set.seed(1)
+  x <- matrix(rnorm(16), 8, 2)
+  r <- 1:8
+  xr <- stress_radii(x, W, D, r, tseq = 1)
+  expect_equal(sqrt(rowSums(xr^2)), r)
+})
+
+test_that("stress_major does not increase stress", {
+  set.seed(3)
+  g <- igraph::sample_pa(100, 2, directed = FALSE)
+  D <- igraph::distances(g)
+  W <- .stress_weights(D)
+  x0 <- matrix(runif(200), 100, 2)
+  expect_lt(stress(stress_major(x0, W, D, 500, 1e-4), W, D), stress(x0, W, D))
+})
