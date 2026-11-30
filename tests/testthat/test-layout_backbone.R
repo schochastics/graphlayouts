@@ -17,9 +17,9 @@ test_that("backbone layout works", {
 })
 
 test_that("max-prefix jaccard reweighting includes top-ranked neighbours", {
-  g <- igraph::make_graph(~ 1 - 2, 1 - 3, 2 - 3, 1 - 4, 2 - 5)
-  el <- igraph::as_edgelist(g, names = FALSE) - 1L
-  w <- reweighting(el, c(5, 4, 4, 1, 1), igraph::vcount(g))
+  # explicit 0-based edge list: igraph versions differ in formula edge order
+  el <- matrix(c(0L, 1L, 0L, 2L, 1L, 2L, 0L, 3L, 1L, 4L), ncol = 2, byrow = TRUE)
+  w <- reweighting(el, c(5, 4, 4, 1, 1), 5L)
   expect_equal(w, c(1 / 3, 1 / 2, 1 / 2, 0, 0))
 })
 
