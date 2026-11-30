@@ -2,6 +2,11 @@
 
 ## graphlayouts 1.2.5.9000
 
+- added
+  [`layout_with_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md),
+  a stress layout with an additional penalty for edge crossings
+  (“Stress-Plus-X”, Devkota et al. 2019)
+  ([\#79](https://github.com/schochastics/graphlayouts/issues/79))
 - [`draw_circle()`](https://schochastics.github.io/graphlayouts/reference/draw_circle.md)
   and
   [`annotate_circle()`](https://schochastics.github.io/graphlayouts/reference/annotate_circle.md)
