@@ -52,7 +52,7 @@ draw_circle <- function(col = "#00BFFF", use = "focus", max.circle) {
   }
   circs <- ggplot2::geom_path(
     data = dat,
-    ggplot2::aes_(x = ~x, y = ~y, group = ~grp),
+    aes_cols(x = "x", y = "y", group = "grp"),
     col = col,
     alpha = 0.5
   )
@@ -125,7 +125,7 @@ annotate_circle <- function(
 
   circs <- ggplot2::geom_text(
     data = dat_annot,
-    ggplot2::aes_(x = ~x, y = ~y, label = ~val),
+    aes_cols(x = "x", y = "y", label = "val"),
     col = col,
     vjust = vju,
     size = text_size
@@ -135,6 +135,13 @@ annotate_circle <- function(
 
 
 # helper -----
+
+# aes() mapping from column names. Replaces the deprecated ggplot2::aes_();
+# ggplot2 is only suggested, so the `.data` pronoun cannot be imported.
+aes_cols <- function(...) {
+  ggplot2::aes(!!!lapply(list(...), as.name))
+}
+
 circleFun <- function(center = c(0, 0), diameter = 1, npoints = 100) {
   r <- diameter / 2
   tt <- seq(0, 2 * pi, length.out = npoints)

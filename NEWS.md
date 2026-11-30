@@ -1,5 +1,6 @@
 # graphlayouts 1.2.5.9000
 
+* `draw_circle()` and `annotate_circle()` no longer use the deprecated `ggplot2::aes_()`, which triggered deprecation warnings (#103)
 * fixed a bug in `layout_as_backbone()` where the max-prefix Jaccard reweighting ignored each node's top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions
 * `layout_as_backbone()` is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++. `backbone` edge ids are returned as integers
 * fixed `layout_with_fixed_coords()`, which moved the fixed coordinates and never updated the free ones
