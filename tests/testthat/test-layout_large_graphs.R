@@ -18,8 +18,6 @@ test_that("layout_with_sparse_stress works", {
   expect_error(layout_with_sparse_stress(g, 10))
   expect_error(layout_with_sparse_stress(1))
 
-  g <- igraph::make_full_graph(10)
-  expect_warning(layout_with_sparse_stress(g, pivots = 5, weights = rep(4, 45)))
 })
 
 
@@ -61,4 +59,41 @@ test_that("sparse stress converges before the iteration limit", {
   diag(W) <- 0
   expect_lt(stress(xy_tol, W, D) / stress(xy_max, W, D), 1.01)
   expect_equal(colMeans(xy_tol), c(0, 0))
+})
+
+
+test_that("sparse stress uses edge weights as lengths", {
+  g <- igraph::make_ring(4, circular = FALSE)
+  len <- c(1, 3, 1)
+  xy <- layout_with_sparse_stress(g, pivots = 4, weights = len)
+  el <- igraph::as_edgelist(g, names = FALSE)
+  drawn <- sqrt(rowSums((xy[el[, 1], ] - xy[el[, 2], ])^2))
+  expect_equal(drawn, len, tolerance = 1e-3)
+
+  # NULL uses the weight attribute, NA ignores it
+  igraph::E(g)$weight <- len
+  expect_equal(layout_with_sparse_stress(g, 4, weights = NULL), xy)
+  expect_equal(
+    layout_with_sparse_stress(g, 4, weights = NA),
+    layout_with_sparse_stress(igraph::delete_edge_attr(g, "weight"), 4)
+  )
+})
+
+test_that("weighted sparse stress works on disconnected graphs", {
+  g <- igraph::disjoint_union(
+    igraph::make_ring(4, circular = FALSE),
+    igraph::make_ring(3, circular = FALSE)
+  )
+  len <- c(1, 3, 1, 2, 2)
+  xy <- layout_with_sparse_stress(g, pivots = 4, weights = len)
+  el <- igraph::as_edgelist(g, names = FALSE)
+  drawn <- sqrt(rowSums((xy[el[, 1], ] - xy[el[, 2], ])^2))
+  expect_equal(drawn, len, tolerance = 1e-3)
+})
+
+test_that("sparse stress rejects invalid weights", {
+  g <- igraph::make_ring(10)
+  expect_error(layout_with_sparse_stress(g, 5, weights = c(0, rep(1, 9))), "positive")
+  expect_error(layout_with_sparse_stress(g, 5, weights = c(-1, rep(1, 9))), "positive")
+  expect_error(layout_with_sparse_stress(g, 5, weights = rep(1, 3)), "one per edge")
 })

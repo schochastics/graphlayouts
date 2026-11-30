@@ -49,8 +49,8 @@ reweighting <- function(el, N_ranks) {
     .Call(`_graphlayouts_reweighting`, el, N_ranks)
 }
 
-sparseStress <- function(y, D, Rp, pivots, A, maxIter, tol) {
-    .Call(`_graphlayouts_sparseStress`, y, D, Rp, pivots, A, maxIter, tol)
+sparseStress <- function(y, D, Rp, pivots, el, len, maxIter, tol) {
+    .Call(`_graphlayouts_sparseStress`, y, D, Rp, pivots, el, len, maxIter, tol)
 }
 
 stress <- function(x, W, D) {

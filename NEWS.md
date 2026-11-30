@@ -7,6 +7,8 @@
 * `layout_with_pmds()` and `layout_with_sparse_stress()` sample pivots with a fixed seed, so layouts are reproducible; the user's RNG state is restored
 * `layout_with_sparse_stress()` no longer triggers igraph's `as_adj()` deprecation warning
 * `layout_igraph_pmds()` now passes `D` on to `layout_with_pmds()`
+* `layout_with_sparse_stress()` supports edge weights (interpreted as edge lengths, as in `layout_with_stress()`)
+* graphlayouts no longer depends on RcppArmadillo
 
 # graphlayouts 1.2.4
 
