@@ -1,6 +1,5 @@
-# graphlayouts 1.2.5
+# graphlayouts 1.2.5.9000
 
-* added `layout_as_tree_unrooted()` for unrooted tree/phylogeny layouts with equal-angle, equal-daylight, and patristic-stress algorithms (#102)
 * fixed a bug in `layout_as_backbone()` where the max-prefix Jaccard reweighting ignored each node's top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions
 * `layout_as_backbone()` is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++. `backbone` edge ids are returned as integers
 * fixed `layout_with_fixed_coords()`, which moved the fixed coordinates and never updated the free ones
@@ -17,6 +16,10 @@
 * `layout_igraph_pmds()` now passes `D` on to `layout_with_pmds()`
 * `layout_with_sparse_stress()` supports edge weights (interpreted as edge lengths, as in `layout_with_stress()`)
 * graphlayouts no longer depends on RcppArmadillo
+
+# graphlayouts 1.2.5
+
+* added `layout_as_tree_unrooted()` for unrooted tree/phylogeny layouts with equal-angle, equal-daylight, and patristic-stress algorithms (#102)
 
 # graphlayouts 1.2.4
 
