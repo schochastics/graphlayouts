@@ -2,11 +2,23 @@
 
 ## graphlayouts 1.2.5
 
+CRAN release: 2026-07-22
+
 - added
   [`layout_as_tree_unrooted()`](https://schochastics.github.io/graphlayouts/reference/layout_tree_unrooted.md)
   for unrooted tree/phylogeny layouts with equal-angle, equal-daylight,
   and patristic-stress algorithms
   ([\#102](https://github.com/schochastics/graphlayouts/issues/102))
+- fixed a bug in
+  [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md)
+  where the max-prefix Jaccard reweighting ignored each node’s
+  top-ranked neighbour, producing wrong edge weights and therefore a
+  different backbone. Backbone layouts will change compared to earlier
+  versions
+- [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md)
+  is considerably faster: neighbour ranking and the union of maximum
+  spanning trees are now computed in C++. `backbone` edge ids are
+  returned as integers
 
 ## graphlayouts 1.2.4
 
