@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">graphlayouts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.5.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,11 +30,36 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.2.5" id="graphlayouts-125">graphlayouts 1.2.5<a class="anchor" aria-label="anchor" href="#graphlayouts-125"></a></h2><p class="text-muted">CRAN release: 2026-07-22</p>
-<ul><li>added <code><a href="../reference/layout_tree_unrooted.html">layout_as_tree_unrooted()</a></code> for unrooted tree/phylogeny layouts with equal-angle, equal-daylight, and patristic-stress algorithms (<a href="https://github.com/schochastics/graphlayouts/issues/102" class="external-link">#102</a>)</li>
-<li>fixed a bug in <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> where the max-prefix Jaccard reweighting ignored each node’s top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions</li>
+<h2 class="pkg-version" data-toc-text="1.2.5.9000" id="graphlayouts-1259000">graphlayouts 1.2.5.9000<a class="anchor" aria-label="anchor" href="#graphlayouts-1259000"></a></h2>
+<ul><li>fixed a bug in <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> where the max-prefix Jaccard reweighting ignored each node’s top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions</li>
 <li>
 <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++. <code>backbone</code> edge ids are returned as integers</li>
+<li>fixed <code><a href="../reference/layout_fixed_coords.html">layout_with_fixed_coords()</a></code>, which moved the fixed coordinates and never updated the free ones</li>
+<li>fixed <code><a href="../reference/layout_centrality.html">layout_with_centrality()</a></code>: the radial constraint was weighted n-1 times too strongly during optimization. Layouts will change compared to earlier versions</li>
+<li>stress layouts now give an informative error for zero edge weights instead of returning <code>NaN</code> coordinates</li>
+<li>fixed a spurious warning for stress layouts of graphs with two nodes</li>
+<li>the initial MDS layout of small graphs (n &lt;= 100) now uses the weighted distances</li>
+<li>stress majorization is 2-6x faster: all stress layouts now share one C++ kernel that reads matrices in memory order and computes stress during the update step</li>
+<li>
+<code><a href="../reference/layout_sparse_stress.html">layout_with_sparse_stress()</a></code> now stops when the stress converges (new argument <code>tol</code>). The old stopping rule ignored nodes with negative coordinates and usually ran all <code>iter</code> iterations. The layout is centred at the origin</li>
+<li>
+<code><a href="../reference/layout_sparse_stress.html">layout_with_sparse_stress()</a></code> is much faster on large graphs: computing the pivot weights is no longer quadratic in the number of nodes (100,000 nodes: 55s -&gt; 1.6s)</li>
+<li>
+<code><a href="../reference/layout_pmds.html">layout_with_pmds()</a></code> and <code><a href="../reference/layout_sparse_stress.html">layout_with_sparse_stress()</a></code> support disconnected graphs (new argument <code>bbox</code>)</li>
+<li>
+<code><a href="../reference/layout_pmds.html">layout_with_pmds()</a></code> and <code><a href="../reference/layout_sparse_stress.html">layout_with_sparse_stress()</a></code> sample pivots with a fixed seed, so layouts are reproducible; the user’s RNG state is restored</li>
+<li>
+<code><a href="../reference/layout_sparse_stress.html">layout_with_sparse_stress()</a></code> no longer triggers igraph’s <code><a href="https://r.igraph.org/reference/as_adj.html" class="external-link">as_adj()</a></code> deprecation warning</li>
+<li>
+<code><a href="../reference/layout_pmds.html">layout_igraph_pmds()</a></code> now passes <code>D</code> on to <code><a href="../reference/layout_pmds.html">layout_with_pmds()</a></code>
+</li>
+<li>
+<code><a href="../reference/layout_sparse_stress.html">layout_with_sparse_stress()</a></code> supports edge weights (interpreted as edge lengths, as in <code><a href="../reference/layout_stress.html">layout_with_stress()</a></code>)</li>
+<li>graphlayouts no longer depends on RcppArmadillo</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.2.5" id="graphlayouts-125">graphlayouts 1.2.5<a class="anchor" aria-label="anchor" href="#graphlayouts-125"></a></h2><p class="text-muted">CRAN release: 2026-07-22</p>
+<ul><li>added <code><a href="../reference/layout_tree_unrooted.html">layout_as_tree_unrooted()</a></code> for unrooted tree/phylogeny layouts with equal-angle, equal-daylight, and patristic-stress algorithms (<a href="https://github.com/schochastics/graphlayouts/issues/102" class="external-link">#102</a>)</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.4" id="graphlayouts-124">graphlayouts 1.2.4<a class="anchor" aria-label="anchor" href="#graphlayouts-124"></a></h2><p class="text-muted">CRAN release: 2026-06-19</p>

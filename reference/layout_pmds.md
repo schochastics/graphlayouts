@@ -8,7 +8,7 @@ MDS and thus applicable for larger graphs.
 ## Usage
 
 ``` r
-layout_with_pmds(g, pivots, weights = NA, D = NULL, dim = 2)
+layout_with_pmds(g, pivots, weights = NA, D = NULL, dim = 2, bbox = 30)
 
 layout_igraph_pmds(g, pivots, weights = NA, D = NULL, circular)
 ```
@@ -33,11 +33,16 @@ layout_igraph_pmds(g, pivots, weights = NA, D = NULL, circular)
 - D:
 
   precomputed distances from pivots to all nodes (if available, default:
-  NULL)
+  NULL). Requires a connected graph.
 
 - dim:
 
   dimensionality of layout (defaults to 2)
+
+- bbox:
+
+  width of layout. Only relevant to determine the placement of
+  disconnected graphs
 
 - circular:
 
@@ -52,6 +57,10 @@ matrix of coordinates
 Be careful when using weights. In most cases, the inverse of the edge
 weights should be used to ensure that the endpoints of an edges with
 higher weights are closer together (weights=1/E(g)\$weight)
+
+Pivots are sampled with a fixed seed, so the layout is reproducible.
+Disconnected graphs are laid out per component (with at most `pivots`
+pivots each) and the components are arranged next to each other.
 
 The layout_igraph\_\* function should not be used directly. It is only
 used as an argument for plotting with 'igraph'. 'ggraph' natively
