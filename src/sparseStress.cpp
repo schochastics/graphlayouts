@@ -1,10 +1,8 @@
-#define ARMA_64BIT_WORD 1
-#include <RcppArmadillo.h>
+#include <Rcpp.h>
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-// [[Rcpp::depends(RcppArmadillo)]]
 using namespace Rcpp;
 
 // Sparse stress model (Ortmann, Klimenta & Brandes 2016).
@@ -14,16 +12,18 @@ using namespace Rcpp;
 // Rp:     for each pivot, the 0-based ids of the nodes in its region
 //         (nodes for which it is the closest pivot)
 // pivots: 0-based pivot ids
-// A:      adjacency matrix
+// el:     0-based edge list (m x 2)
+// len:    edge lengths
 //
-// Edges contribute terms with target distance 1 and weight 1. A pivot p
+// An edge of length l contributes a term with target distance l and weight
+// 1 / l^2 (unweighted graphs: l = 1). A pivot p
 // contributes to a non-adjacent node i with target D(i,p) and weight
 // |{j in R_p : D(j,p) <= D(i,p)/2}| / D(i,p)^2. Nodes are updated in place;
 // iteration stops when the relative decrease in stress is at most tol.
 // [[Rcpp::export]]
 NumericMatrix sparseStress(NumericMatrix y, NumericMatrix D, List Rp,
-                           IntegerVector pivots, arma::sp_mat A, int maxIter,
-                           double tol) {
+                           IntegerVector pivots, IntegerMatrix el,
+                           NumericVector len, int maxIter, double tol) {
   const int n = y.nrow();
   const int m = pivots.length();
 
@@ -33,13 +33,19 @@ NumericMatrix sparseStress(NumericMatrix y, NumericMatrix D, List Rp,
     x[2 * i + 1] = y(i, 1);
   }
 
-  // adjacency lists without self loops
+  // adjacency lists with edge lengths, without self loops
   std::vector<std::vector<int> > adj(n);
-  for (int i = 0; i < n; ++i) {
-    for (arma::sp_mat::const_col_iterator it = A.begin_col(i);
-         it != A.end_col(i); ++it) {
-      if ((int)it.row() != i) adj[i].push_back(it.row());
-    }
+  std::vector<std::vector<double> > adj_len(n);
+  std::vector<double> esum(n, 0.0); // sum of edge weights 1 / l^2
+  for (int e = 0; e < el.nrow(); ++e) {
+    const int u = el(e, 0), v = el(e, 1);
+    if (u == v) continue;
+    adj[u].push_back(v);
+    adj[v].push_back(u);
+    adj_len[u].push_back(len[e]);
+    adj_len[v].push_back(len[e]);
+    esum[u] += 1.0 / (len[e] * len[e]);
+    esum[v] += 1.0 / (len[e] * len[e]);
   }
 
   // skip[i * m + k]: pivot k is i itself or a neighbour of i (covered by edges)
@@ -80,12 +86,13 @@ NumericMatrix sparseStress(NumericMatrix y, NumericMatrix D, List Rp,
 
       for (std::size_t l = 0; l < adj[i].size(); ++l) {
         const int j = adj[i][l];
+        const double lij = adj_len[i][l], w = 1.0 / (lij * lij);
         const double dx = xi0 - x[2 * j], dy = xi1 - x[2 * j + 1];
         const double dd = std::sqrt(dx * dx + dy * dy);
-        s += (dd - 1.0) * (dd - 1.0);
-        const double f = dd > 1e-10 ? 1.0 / dd : 0.0;
-        tx += x[2 * j] + f * dx;
-        ty += x[2 * j + 1] + f * dy;
+        s += w * (dd - lij) * (dd - lij);
+        const double f = dd > 1e-10 ? lij / dd : 0.0;
+        tx += w * (x[2 * j] + f * dx);
+        ty += w * (x[2 * j + 1] + f * dy);
       }
 
       for (int k = 0; k < m; ++k) {
@@ -101,7 +108,7 @@ NumericMatrix sparseStress(NumericMatrix y, NumericMatrix D, List Rp,
         ty += w * (x[2 * j + 1] + f * dy);
       }
 
-      const double denom = wsum[i] + adj[i].size();
+      const double denom = wsum[i] + esum[i];
       if (denom > 0) {
         x[2 * i] = tx / denom;
         x[2 * i + 1] = ty / denom;

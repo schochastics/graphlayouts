@@ -33,8 +33,8 @@ umst_edges <- function(el, w, n) {
     .Call(`_graphlayouts_umst_edges`, el, w, n)
 }
 
-sparseStress <- function(y, D, Rp, pivots, A, maxIter, tol) {
-    .Call(`_graphlayouts_sparseStress`, y, D, Rp, pivots, A, maxIter, tol)
+sparseStress <- function(y, D, Rp, pivots, el, len, maxIter, tol) {
+    .Call(`_graphlayouts_sparseStress`, y, D, Rp, pivots, el, len, maxIter, tol)
 }
 
 stress <- function(x, W, D) {
