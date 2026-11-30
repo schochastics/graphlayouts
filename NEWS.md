@@ -1,5 +1,7 @@
 # graphlayouts 1.2.5.9000
 
+* added `layout_igraph_spx()`
+* fixed the `layout_igraph_*()` functions failing for graphs without vertex attributes
 * added `layout_with_spx()`, a stress layout with an additional penalty for edge crossings ("Stress-Plus-X", Devkota et al. 2019) (#79)
 * `draw_circle()` and `annotate_circle()` no longer use the deprecated `ggplot2::aes_()`, which triggered deprecation warnings (#103)
 * fixed a bug in `layout_as_backbone()` where the max-prefix Jaccard reweighting ignored each node's top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions
