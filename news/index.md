@@ -2,6 +2,13 @@
 
 ## graphlayouts 1.2.5.9000
 
+- [`draw_circle()`](https://schochastics.github.io/graphlayouts/reference/draw_circle.md)
+  and
+  [`annotate_circle()`](https://schochastics.github.io/graphlayouts/reference/annotate_circle.md)
+  no longer use the deprecated
+  [`ggplot2::aes_()`](https://ggplot2.tidyverse.org/reference/aes_.html),
+  which triggered deprecation warnings
+  ([\#103](https://github.com/schochastics/graphlayouts/issues/103))
 - fixed a bug in
   [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md)
   where the max-prefix Jaccard reweighting ignored each node’s

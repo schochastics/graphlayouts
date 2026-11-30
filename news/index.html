@@ -31,7 +31,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.5.9000" id="graphlayouts-1259000">graphlayouts 1.2.5.9000<a class="anchor" aria-label="anchor" href="#graphlayouts-1259000"></a></h2>
-<ul><li>fixed a bug in <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> where the max-prefix Jaccard reweighting ignored each node’s top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions</li>
+<ul><li>
+<code><a href="../reference/draw_circle.html">draw_circle()</a></code> and <code><a href="../reference/annotate_circle.html">annotate_circle()</a></code> no longer use the deprecated <code><a href="https://ggplot2.tidyverse.org/reference/aes_.html" class="external-link">ggplot2::aes_()</a></code>, which triggered deprecation warnings (<a href="https://github.com/schochastics/graphlayouts/issues/103" class="external-link">#103</a>)</li>
+<li>fixed a bug in <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> where the max-prefix Jaccard reweighting ignored each node’s top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions</li>
 <li>
 <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++. <code>backbone</code> edge ids are returned as integers</li>
 <li>fixed <code><a href="../reference/layout_fixed_coords.html">layout_with_fixed_coords()</a></code>, which moved the fixed coordinates and never updated the free ones</li>
