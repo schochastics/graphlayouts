@@ -1,6 +1,12 @@
 # graphlayouts 1.2.5
 
 * added `layout_as_tree_unrooted()` for unrooted tree/phylogeny layouts with equal-angle, equal-daylight, and patristic-stress algorithms (#102)
+* `layout_with_sparse_stress()` now stops when the stress converges (new argument `tol`). The old stopping rule ignored nodes with negative coordinates and usually ran all `iter` iterations. The layout is centred at the origin
+* `layout_with_sparse_stress()` is much faster on large graphs: computing the pivot weights is no longer quadratic in the number of nodes (100,000 nodes: 55s -> 1.6s)
+* `layout_with_pmds()` and `layout_with_sparse_stress()` support disconnected graphs (new argument `bbox`)
+* `layout_with_pmds()` and `layout_with_sparse_stress()` sample pivots with a fixed seed, so layouts are reproducible; the user's RNG state is restored
+* `layout_with_sparse_stress()` no longer triggers igraph's `as_adj()` deprecation warning
+* `layout_igraph_pmds()` now passes `D` on to `layout_with_pmds()`
 
 # graphlayouts 1.2.4
 

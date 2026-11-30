@@ -6,7 +6,7 @@
 \alias{layout_igraph_pmds}
 \title{pivot MDS graph layout}
 \usage{
-layout_with_pmds(g, pivots, weights = NA, D = NULL, dim = 2)
+layout_with_pmds(g, pivots, weights = NA, D = NULL, dim = 2, bbox = 30)
 
 layout_igraph_pmds(g, pivots, weights = NA, D = NULL, circular)
 }
@@ -17,9 +17,11 @@ layout_igraph_pmds(g, pivots, weights = NA, D = NULL, circular)
 
 \item{weights}{possibly a numeric vector with edge weights. If this is NULL and the graph has a weight edge attribute, then the attribute is used. If this is NA then no weights are used (even if the graph has a weight attribute). By default, weights are ignored. See details for more.}
 
-\item{D}{precomputed distances from pivots to all nodes (if available, default: NULL)}
+\item{D}{precomputed distances from pivots to all nodes (if available, default: NULL). Requires a connected graph.}
 
 \item{dim}{dimensionality of layout (defaults to 2)}
+
+\item{bbox}{width of layout. Only relevant to determine the placement of disconnected graphs}
 
 \item{circular}{not used}
 }
@@ -31,6 +33,8 @@ similar to \link[igraph]{layout_with_mds} but uses only a small set of pivots fo
 }
 \details{
 Be careful when using weights. In most cases, the inverse of the edge weights should be used to ensure that the endpoints of an edges with higher weights are closer together (weights=1/E(g)$weight)
+
+Pivots are sampled with a fixed seed, so the layout is reproducible. Disconnected graphs are laid out per component (with at most \code{pivots} pivots each) and the components are arranged next to each other.
 
 The layout_igraph_* function should not be used directly. It is only used as an argument for plotting with 'igraph'.
 'ggraph' natively supports the layout.

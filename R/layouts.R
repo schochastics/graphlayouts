@@ -106,7 +106,7 @@ layout_igraph_eigen <- function(
 #' @param circular not used
 #' @export
 layout_igraph_pmds <- function(g, pivots, weights = NA, D = NULL, circular) {
-  xy <- layout_with_pmds(g, pivots, weights)
+  xy <- layout_with_pmds(g, pivots, weights, D)
   nodes <- data.frame(x = xy[, 1], y = xy[, 2])
   nodes$circular <- FALSE
   extraData <- as.data.frame(igraph::vertex_attr(g))
@@ -125,9 +125,10 @@ layout_igraph_sparse_stress <- function(
   pivots,
   weights = NA,
   iter = 500,
+  tol = 0.0001,
   circular
 ) {
-  xy <- layout_with_sparse_stress(g, pivots, weights, iter)
+  xy <- layout_with_sparse_stress(g, pivots, weights, iter, tol)
   nodes <- data.frame(x = xy[, 1], y = xy[, 2])
   nodes$circular <- FALSE
   extraData <- as.data.frame(igraph::vertex_attr(g))
