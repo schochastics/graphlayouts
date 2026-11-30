@@ -31,3 +31,4 @@ paper.bib
 .quarto/
 ^[\.]?air\.toml$
 ^\.vscode$
+^revdep$

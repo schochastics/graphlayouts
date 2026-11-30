@@ -1,24 +1,38 @@
-# graphlayouts 1.2.5.9000
+# graphlayouts 1.3.0
 
-* added `layout_igraph_spx()`
-* fixed the `layout_igraph_*()` functions failing for graphs without vertex attributes
-* added `layout_with_spx()`, a stress layout with an additional penalty for edge crossings ("Stress-Plus-X", Devkota et al. 2019) (#79)
-* `draw_circle()` and `annotate_circle()` no longer use the deprecated `ggplot2::aes_()`, which triggered deprecation warnings (#103)
-* fixed a bug in `layout_as_backbone()` where the max-prefix Jaccard reweighting ignored each node's top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions
-* `layout_as_backbone()` is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++. `backbone` edge ids are returned as integers
-* fixed `layout_with_fixed_coords()`, which moved the fixed coordinates and never updated the free ones
-* fixed `layout_with_centrality()`: the radial constraint was weighted n-1 times too strongly during optimization. Layouts will change compared to earlier versions
-* stress layouts now give an informative error for zero edge weights instead of returning `NaN` coordinates
-* fixed a spurious warning for stress layouts of graphs with two nodes
-* the initial MDS layout of small graphs (n <= 100) now uses the weighted distances
-* stress majorization is 2-6x faster: all stress layouts now share one C++ kernel that reads matrices in memory order and computes stress during the update step
-* `layout_with_sparse_stress()` now stops when the stress converges (new argument `tol`). The old stopping rule ignored nodes with negative coordinates and usually ran all `iter` iterations. The layout is centred at the origin
-* `layout_with_sparse_stress()` is much faster on large graphs: computing the pivot weights is no longer quadratic in the number of nodes (100,000 nodes: 55s -> 1.6s)
-* `layout_with_pmds()` and `layout_with_sparse_stress()` support disconnected graphs (new argument `bbox`)
-* `layout_with_pmds()` and `layout_with_sparse_stress()` sample pivots with a fixed seed, so layouts are reproducible; the user's RNG state is restored
-* `layout_with_sparse_stress()` no longer triggers igraph's `as_adj()` deprecation warning
-* `layout_igraph_pmds()` now passes `D` on to `layout_with_pmds()`
+## New features
+
+* added `layout_with_spx()` and `layout_igraph_spx()`, a stress layout with an additional penalty for edge crossings ("Stress-Plus-X", Devkota et al. 2019) (#79)
 * `layout_with_sparse_stress()` supports edge weights (interpreted as edge lengths, as in `layout_with_stress()`)
+* `layout_with_pmds()` and `layout_with_sparse_stress()` support disconnected graphs (new argument `bbox`)
+* `layout_with_sparse_stress()` gains a `tol` argument and stops when the stress converges
+
+## Changes in layout results
+
+* `layout_as_backbone()`: fixed the max-prefix Jaccard reweighting, which ignored each node's top-ranked neighbour and produced wrong edge weights. Backbones and backbone layouts differ from earlier versions. `backbone` edge ids are returned as integers
+* `layout_with_centrality()`: the radial constraint was weighted n-1 times too strongly during optimization. Layouts differ from earlier versions
+* `layout_with_sparse_stress()`: the old stopping rule ignored nodes with negative coordinates and usually ran all `iter` iterations. The layout is now centred at the origin
+* `layout_with_pmds()` and `layout_with_sparse_stress()` sample pivots with a fixed seed, so layouts are reproducible; the user's RNG state is restored
+* the initial MDS layout of small graphs (n <= 100) in stress layouts now uses the weighted distances
+
+## Bug fixes
+
+* fixed `layout_with_fixed_coords()`, which moved the fixed coordinates and never updated the free ones
+* stress layouts give an informative error for zero edge weights instead of returning `NaN` coordinates
+* fixed a spurious warning for stress layouts of graphs with two nodes
+* fixed the `layout_igraph_*()` functions failing for graphs without vertex attributes
+* `layout_igraph_pmds()` now passes `D` on to `layout_with_pmds()`
+* `draw_circle()` and `annotate_circle()` no longer use the deprecated `ggplot2::aes_()`, which triggered deprecation warnings (#103)
+* `layout_with_sparse_stress()` no longer triggers igraph's `as_adj()` deprecation warning
+
+## Performance
+
+* stress majorization is 2-6x faster: all stress layouts now share one C++ kernel that reads matrices in memory order and computes stress during the update step
+* `layout_with_sparse_stress()` is much faster on large graphs: computing the pivot weights is no longer quadratic in the number of nodes (100,000 nodes: 55s -> 1.6s)
+* `layout_as_backbone()` is considerably faster: neighbour ranking and the union of maximum spanning trees are now computed in C++
+
+## Dependencies
+
 * graphlayouts no longer depends on RcppArmadillo
 
 # graphlayouts 1.2.5
