@@ -3,6 +3,10 @@
 ## graphlayouts 1.2.5.9000
 
 - added
+  [`layout_igraph_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md)
+- fixed the `layout_igraph_*()` functions failing for graphs without
+  vertex attributes
+- added
   [`layout_with_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md),
   a stress layout with an additional penalty for edge crossings
   (“Stress-Plus-X”, Devkota et al. 2019)

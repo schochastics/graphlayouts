@@ -30,7 +30,7 @@ layout, crossing edges are pushed apart while keeping the stress low."><meta pro
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>stress plus edge crossings (SPX) layout</h1>
-      <small class="dont-index">Source: <a href="https://github.com/schochastics/graphlayouts/blob/main/R/layout_spx.R" class="external-link"><code>R/layout_spx.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/schochastics/graphlayouts/blob/main/R/layout_spx.R" class="external-link"><code>R/layout_spx.R</code></a>, <a href="https://github.com/schochastics/graphlayouts/blob/main/R/layouts.R" class="external-link"><code>R/layouts.R</code></a></small>
       <div class="d-none name"><code>layout_spx.Rd</code></div>
     </div>
 
@@ -50,6 +50,17 @@ layout, crossing edges are pushed apart while keeping the stress low.</p>
 <span>  tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  mds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  bbox <span class="op">=</span> <span class="fl">30</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">layout_igraph_spx</span><span class="op">(</span></span>
+<span>  <span class="va">g</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  crossing_weight <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  iter <span class="op">=</span> <span class="fl">500</span>,</span>
+<span>  tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
+<span>  mds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  bbox <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>  <span class="va">circular</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,6 +95,10 @@ layout, crossing edges are pushed apart while keeping the stress low.</p>
 <dt id="arg-bbox">bbox<a class="anchor" aria-label="anchor" href="#arg-bbox"></a></dt>
 <dd><p>width of layout. Only relevant to determine the placement of disconnected graphs</p></dd>
 
+
+<dt id="arg-circular">circular<a class="anchor" aria-label="anchor" href="#arg-circular"></a></dt>
+<dd><p>not used</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -102,7 +117,8 @@ among those the lowest stress) seen during the optimization is returned.</p>
 iteration, so the layout is intended for graphs with up to a few hundred
 edges.</p>
 <p>Be careful when using weights. In most cases, the inverse of the edge weights should be used to ensure that the endpoints of an edges with higher weights are closer together (weights=1/E(g)$weight).</p>
-<p>With 'ggraph', use the coordinates via the manual layout (see examples).</p>
+<p>The layout_igraph_* function should not be used directly. It is only used as an argument for plotting with 'igraph'.
+With 'ggraph', use the coordinates via the manual layout (see examples).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

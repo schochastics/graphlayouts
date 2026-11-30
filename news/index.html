@@ -31,7 +31,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.5.9000" id="graphlayouts-1259000">graphlayouts 1.2.5.9000<a class="anchor" aria-label="anchor" href="#graphlayouts-1259000"></a></h2>
-<ul><li>added <code><a href="../reference/layout_spx.html">layout_with_spx()</a></code>, a stress layout with an additional penalty for edge crossings (“Stress-Plus-X”, Devkota et al. 2019) (<a href="https://github.com/schochastics/graphlayouts/issues/79" class="external-link">#79</a>)</li>
+<ul><li>added <code><a href="../reference/layout_spx.html">layout_igraph_spx()</a></code>
+</li>
+<li>fixed the <code>layout_igraph_*()</code> functions failing for graphs without vertex attributes</li>
+<li>added <code><a href="../reference/layout_spx.html">layout_with_spx()</a></code>, a stress layout with an additional penalty for edge crossings (“Stress-Plus-X”, Devkota et al. 2019) (<a href="https://github.com/schochastics/graphlayouts/issues/79" class="external-link">#79</a>)</li>
 <li>
 <code><a href="../reference/draw_circle.html">draw_circle()</a></code> and <code><a href="../reference/annotate_circle.html">annotate_circle()</a></code> no longer use the deprecated <code><a href="https://ggplot2.tidyverse.org/reference/aes_.html" class="external-link">ggplot2::aes_()</a></code>, which triggered deprecation warnings (<a href="https://github.com/schochastics/graphlayouts/issues/103" class="external-link">#103</a>)</li>
 <li>fixed a bug in <code><a href="../reference/layout_backbone.html">layout_as_backbone()</a></code> where the max-prefix Jaccard reweighting ignored each node’s top-ranked neighbour, producing wrong edge weights and therefore a different backbone. Backbone layouts will change compared to earlier versions</li>

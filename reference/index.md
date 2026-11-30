@@ -51,6 +51,7 @@
   [`layout_igraph_eigen()`](https://schochastics.github.io/graphlayouts/reference/layout_spectral.md)
   : spectral graph layouts
 - [`layout_with_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md)
+  [`layout_igraph_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md)
   : stress plus edge crossings (SPX) layout
 - [`layout_with_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_stress.md)
   [`layout_igraph_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_stress.md)

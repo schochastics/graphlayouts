@@ -16,6 +16,17 @@ layout_with_spx(
   mds = TRUE,
   bbox = 30
 )
+
+layout_igraph_spx(
+  g,
+  weights = NA,
+  crossing_weight = 2,
+  iter = 500,
+  tol = 1e-04,
+  mds = TRUE,
+  bbox = 30,
+  circular
+)
 ```
 
 ## Arguments
@@ -53,6 +64,10 @@ layout_with_spx(
   width of layout. Only relevant to determine the placement of
   disconnected graphs
 
+- circular:
+
+  not used
+
 ## Value
 
 matrix of xy coordinates
@@ -76,7 +91,9 @@ Be careful when using weights. In most cases, the inverse of the edge
 weights should be used to ensure that the endpoints of an edges with
 higher weights are closer together (weights=1/E(g)\$weight).
 
-With 'ggraph', use the coordinates via the manual layout (see examples).
+The layout_igraph\_\* function should not be used directly. It is only
+used as an argument for plotting with 'igraph'. With 'ggraph', use the
+coordinates via the manual layout (see examples).
 
 ## References
 
