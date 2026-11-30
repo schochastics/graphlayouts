@@ -37,6 +37,14 @@ sparseStress <- function(y, D, Rp, pivots, el, len, maxIter, tol) {
     .Call(`_graphlayouts_sparseStress`, y, D, Rp, pivots, el, len, maxIter, tol)
 }
 
+count_crossings <- function(xy, el) {
+    .Call(`_graphlayouts_count_crossings`, xy, el)
+}
+
+spx_major <- function(y, W, D, el, K, iter, tol) {
+    .Call(`_graphlayouts_spx_major`, y, W, D, el, K, iter, tol)
+}
+
 stress <- function(x, W, D) {
     .Call(`_graphlayouts_stress`, x, W, D)
 }
