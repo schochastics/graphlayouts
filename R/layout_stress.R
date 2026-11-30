@@ -1,10 +1,31 @@
+# W = 1/D^2 for stress majorization. Distinct nodes at distance 0 (zero-weight
+# edges) would get an infinite weight.
+.stress_weights <- function(D) {
+  if (sum(D == 0) > nrow(D)) {
+    stop(
+      "stress layouts need positive edge weights: some distinct nodes are at distance 0.",
+      call. = FALSE
+    )
+  }
+  W <- 1 / D^2
+  diag(W) <- 0
+  W
+}
+
+# stress majorization with coordinate column `dim` held fixed
+constrained_stress_major <- function(y, dim, W, D, iter, tol) {
+  free <- matrix(TRUE, nrow(y), ncol(y))
+  free[, dim] <- FALSE
+  stress_major(y, W, D, iter, tol, free)
+}
+
 .init_layout <- function(g, D, mds, n, dim) {
   if (!mds) {
     return(matrix(stats::runif(n * dim, 0, 1), n, dim))
   } else {
     rmat <- matrix(stats::runif(n * dim, -0.1, 0.1), n, dim)
     if (n <= 100) {
-      return(igraph::layout_with_mds(g, dim = dim) + rmat)
+      return(igraph::layout_with_mds(g, dist = D, dim = dim) + rmat)
     } else {
       return(layout_with_pmds(g, D = D[, sample(1:n, 100)], dim = dim) + rmat)
     }
@@ -81,8 +102,7 @@
       } else {
         D <- igraph::distances(sg, weights = weights)
       }
-      W <- 1 / D^2
-      diag(W) <- 0
+      W <- .stress_weights(D)
 
       xinit <- .init_layout(sg, D, mds, n, dim)
       if ("dim" %in% names(params)) {
@@ -130,26 +150,20 @@
       return(matrix(rep(0, dim), 1, dim, byrow = TRUE))
     } else if (n == 2) {
       return(matrix(
-        c(0, rep(0, dim - 1), 1, rep(0, dim - 2)),
+        c(0, rep(0, dim - 1), 1, rep(0, dim - 1)),
         2,
         dim,
         byrow = TRUE
       ))
     } else {
       D <- igraph::distances(g, weights = weights)
-      W <- 1 / D^2
-      diag(W) <- 0
+      W <- .stress_weights(D)
 
       xinit <- .init_layout(g, D, mds, n, dim)
 
-      if (dim == 2) {
-        return(stress_major(xinit, W, D, iter, tol))
-      } else {
-        return(stress_major3D(xinit, W, D, iter, tol))
-      }
+      return(stress_major(xinit, W, D, iter, tol))
     }
   } else {
-    layouter <- ifelse(dim == 2, stress_major, stress_major3D)
     return(.component_layouter(
       g = g,
       weights = weights,
@@ -159,7 +173,7 @@
       bbox = bbox,
       iter = iter,
       tol = tol,
-      FUN = layouter
+      FUN = stress_major
     ))
   }
 }
@@ -282,8 +296,7 @@ layout_with_focus <- function(g, v, weights = NA, iter = 500, tol = 0.0001) {
 
   n <- igraph::vcount(g)
   D <- igraph::distances(g, weights = weights)
-  W <- 1 / D^2
-  diag(W) <- 0
+  W <- .stress_weights(D)
 
   Z <- matrix(0, n, n)
   Z[v, ] <- Z[, v] <- 1
@@ -293,7 +306,11 @@ layout_with_focus <- function(g, v, weights = NA, iter = 500, tol = 0.0001) {
   xinit <- igraph::layout_with_mds(g) + rmat
 
   tseq <- seq(0, 1, 0.1)
-  x <- stress_focus(xinit, W, D, Z, tseq, iter, tol)
+  # stress is linear in W: blend the weights from plain to focus stress
+  x <- xinit
+  for (t in tseq) {
+    x <- stress_major(x, (1 - t) * W + t * Z, D, iter, tol)
+  }
 
   offset <- x[v, ]
   x <- t(apply(x, 1, function(x) x - offset))
@@ -366,8 +383,7 @@ layout_with_centrality <- function(
   )
 
   D <- igraph::distances(g, weights = NA)
-  W <- 1 / D^2
-  diag(W) <- 0
+  W <- .stress_weights(D)
 
   rmat <- matrix(stats::runif(n * 2, -0.1, 0.1), n, 2)
   xinit <- igraph::layout_with_mds(g) + rmat
@@ -441,8 +457,7 @@ layout_with_constrained_stress <- function(
       return(matrix(c(0, 0), 1, 2))
     } else {
       D <- igraph::distances(g, weights = weights)
-      W <- 1 / D^2
-      diag(W) <- 0
+      W <- .stress_weights(D)
       n <- igraph::vcount(g)
       xinit <- .init_layout(g, D, mds, n, dim = 2)
       xinit[, fixdim] <- coord
@@ -510,12 +525,11 @@ layout_with_constrained_stress3D <- function(
       return(matrix(c(0, 0, 0), 1, 3))
     } else {
       D <- igraph::distances(g, weights = weights)
-      W <- 1 / D^2
-      diag(W) <- 0
+      W <- .stress_weights(D)
       n <- igraph::vcount(g)
       xinit <- .init_layout(g, D, mds, n, dim = 3)
       xinit[, fixdim] <- coord
-      return(constrained_stress_major3D(xinit, fixdim, W, D, iter, tol))
+      return(constrained_stress_major(xinit, fixdim, W, D, iter, tol))
     }
   } else {
     return(.component_layouter(
@@ -527,7 +541,7 @@ layout_with_constrained_stress3D <- function(
       bbox = bbox,
       iter = iter,
       tol = tol,
-      FUN = constrained_stress_major3D,
+      FUN = constrained_stress_major,
       fixdim = fixdim,
       coord = coord
     ))
@@ -594,13 +608,12 @@ layout_with_fixed_coords <- function(
       return(matrix(c(0, 0), 1, 2))
     } else {
       D <- igraph::distances(g, weights = weights)
-      W <- 1 / D^2
-      diag(W) <- 0
+      W <- .stress_weights(D)
       n <- igraph::vcount(g)
       xinit <- .init_layout(g, D, mds, n, dim = 2)
       not_na_idx <- which(!is.na(coords), arr.ind = TRUE)
       xinit[not_na_idx] <- coords[not_na_idx]
-      return(fixed_stress_major(xinit, coords, W, D, iter, tol))
+      return(stress_major(xinit, W, D, iter, tol, free = is.na(coords)))
     }
   } else {
     # return(.component_layouter(
