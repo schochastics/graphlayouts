@@ -37,8 +37,7 @@
   if (mode == "stress") {
     # stress majorization on patristic (tree path-length) distances
     D <- igraph::distances(sg, weights = w_sub)
-    W <- 1 / D^2
-    diag(W) <- 0
+    W <- .stress_weights(D)
     xinit <- .init_layout(sg, D, mds = TRUE, n = n, dim = 2)
     return(stress_major(xinit, W, D, iter, tol))
   }

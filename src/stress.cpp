@@ -1,233 +1,159 @@
 #include <Rcpp.h>
 #include <cmath>
-#include <algorithm>
-
+#include <vector>
 using namespace Rcpp;
 
-namespace {
-  inline double safe_inv_dist(double dx, double dy, double eps = 1e-10) {
-    const double d2 = dx*dx + dy*dy;
-    if (d2 <= eps) return 0.0;
-    return 1.0 / std::sqrt(d2);
-  }
+// Stress majorization (Gansner, Koren & North 2004).
+//
+// W and D are symmetric n x n matrices with zero diagonal. R stores matrices
+// column-major, so column i is read in place of row i to keep the inner loops
+// on contiguous memory. Coordinates are copied into a row-major buffer for the
+// same reason.
 
-  inline double stress2d(const NumericMatrix& x,
-                         const NumericMatrix& W,
-                         const NumericMatrix& D) {
-    double fct = 0.0;
-    const int n = x.nrow();
-    for (int i = 0; i < n - 1; ++i) {
-      const double xi0 = x(i, 0), xi1 = x(i, 1);
-      for (int j = i + 1; j < n; ++j) {
-        const double dx = xi0 - x(j, 0);
-        const double dy = xi1 - x(j, 1);
-        const double dist = std::sqrt(dx*dx + dy*dy);
-        const double r = dist - D(i, j);
-        fct += W(i, j) * r * r;
-      }
-    }
-    return fct;
-  }
+namespace {
+
+std::vector<double> to_row_major(const NumericMatrix& y) {
+  const int n = y.nrow(), dim = y.ncol();
+  std::vector<double> x(n * dim);
+  for (int i = 0; i < n; ++i)
+    for (int d = 0; d < dim; ++d) x[i * dim + d] = y(i, d);
+  return x;
 }
+
+NumericMatrix from_row_major(const std::vector<double>& x, int n, int dim) {
+  NumericMatrix y(n, dim);
+  for (int i = 0; i < n; ++i)
+    for (int d = 0; d < dim; ++d) y(i, d) = x[i * dim + d];
+  return y;
+}
+
+inline double dist(const double* a, const double* b, int dim) {
+  double d2 = 0.0;
+  for (int d = 0; d < dim; ++d) {
+    const double diff = a[d] - b[d];
+    d2 += diff * diff;
+  }
+  return std::sqrt(d2);
+}
+
+// Accumulate the Guttman transform numerator for node i into acc (scaled by
+// `scale`) and return the stress contributed by the pairs (i, j), j != i.
+inline double guttman_row(const std::vector<double>& x, int i, int n, int dim,
+                          const double* Wi, const double* Di, double scale,
+                          double* acc) {
+  const double* xi = &x[i * dim];
+  double s = 0.0;
+  for (int j = 0; j < n; ++j) {
+    if (j == i) continue;
+    const double* xj = &x[j * dim];
+    const double w = Wi[j], dij = Di[j];
+    const double dd = dist(xi, xj, dim);
+    s += w * (dd - dij) * (dd - dij);
+    const double f = dd > 1e-10 ? dij / dd : 0.0;
+    for (int d = 0; d < dim; ++d) {
+      acc[d] += scale * w * (xj[d] + f * (xi[d] - xj[d]));
+    }
+  }
+  return s;
+}
+
+std::vector<double> row_sums(const NumericMatrix& W) {
+  const int n = W.nrow();
+  std::vector<double> wsum(n, 0.0);
+  for (int i = 0; i < n; ++i) {
+    const double* Wi = &W(0, i);
+    for (int j = 0; j < n; ++j)
+      if (j != i) wsum[i] += Wi[j];
+  }
+  return wsum;
+}
+
+} // namespace
 
 // [[Rcpp::export]]
 double stress(NumericMatrix x, NumericMatrix W, NumericMatrix D) {
-  return stress2d(x, W, D);
+  const int n = x.nrow(), dim = x.ncol();
+  std::vector<double> xr = to_row_major(x);
+  double s = 0.0;
+  for (int i = 1; i < n; ++i) {
+    const double* Wi = &W(0, i);
+    const double* Di = &D(0, i);
+    for (int j = 0; j < i; ++j) {
+      const double r = dist(&xr[i * dim], &xr[j * dim], dim) - Di[j];
+      s += Wi[j] * r * r;
+    }
+  }
+  return s;
 }
 
+// Majorize stress for a layout with any number of dimensions. `free` is an
+// optional logical matrix of the same shape as y; coordinates where it is
+// FALSE are kept at their value in y.
 // [[Rcpp::export]]
 NumericMatrix stress_major(NumericMatrix y, NumericMatrix W, NumericMatrix D,
-                           int iter, double tol) {
-  const int n = y.nrow();
-  NumericMatrix x = clone(y);
-
-  NumericVector wsum = rowSums(W);
-
-  double stress_old = stress2d(x, W, D);
-  NumericMatrix xnew(n, 2);
-
-  for (int k = 0; k < iter; ++k) {
-    std::fill(xnew.begin(), xnew.end(), 0.0);
-
-    for (int i = 0; i < n; ++i) {
-      const double xi0 = x(i, 0), xi1 = x(i, 1);
-      double acc0 = 0.0, acc1 = 0.0;
-
-      for (int j = 0; j < n; ++j) {
-        if (i == j) continue;
-
-        const double xj0 = x(j, 0), xj1 = x(j, 1);
-        const double dx = xi0 - xj0;
-        const double dy = xi1 - xj1;
-        const double invd = safe_inv_dist(dx, dy, 1e-10);
-        if (invd == 0.0) continue;
-
-        const double wij = W(i, j);
-        const double dij = D(i, j);
-
-        acc0 += wij * (xj0 + dij * dx * invd);
-        acc1 += wij * (xj1 + dij * dy * invd);
-      }
-
-      const double denom = wsum[i];
-      xnew(i, 0) = acc0 / denom;
-      xnew(i, 1) = acc1 / denom;
-    }
-
-    const double stress_new = stress2d(xnew, W, D);
-
-    
-    if (stress_old <= 0.0) {
-      x = clone(xnew);
-      break;
-    }
-
-    const double eps = (stress_old - stress_new) / stress_old;
-    if (eps <= tol) {
-      
-      x = clone(xnew);
-      break;
-    }
-
-    stress_old = stress_new;
-    x = clone(xnew);
+                           int iter, double tol,
+                           Nullable<LogicalMatrix> free = R_NilValue) {
+  const int n = y.nrow(), dim = y.ncol();
+  std::vector<double> x = to_row_major(y), xnew(n * dim);
+  std::vector<char> upd(n * dim, 1);
+  if (free.isNotNull()) {
+    LogicalMatrix f(free);
+    for (int i = 0; i < n; ++i)
+      for (int d = 0; d < dim; ++d) upd[i * dim + d] = f(i, d) == TRUE;
   }
+  const std::vector<double> wsum = row_sums(W);
+  std::vector<double> acc(dim);
 
-  return x;
+  double stress_old = -1.0;
+  for (int k = 0; k < iter; ++k) {
+    double s = 0.0;
+    for (int i = 0; i < n; ++i) {
+      std::fill(acc.begin(), acc.end(), 0.0);
+      s += guttman_row(x, i, n, dim, &W(0, i), &D(0, i), 1.0, acc.data());
+      for (int d = 0; d < dim; ++d) {
+        const int id = i * dim + d;
+        xnew[id] = (upd[id] && wsum[i] > 0) ? acc[d] / wsum[i] : x[id];
+      }
+    }
+    // s is the stress of x before this update; each pair was counted twice
+    s /= 2.0;
+    x.swap(xnew);
+    if (stress_old >= 0.0 &&
+        (stress_old <= 0.0 || (stress_old - s) / stress_old <= tol)) {
+      break;
+    }
+    stress_old = s;
+  }
+  return from_row_major(x, n, dim);
 }
 
+// Radial layout (Brandes & Pich 2011): for each t in tseq, one majorization
+// step of (1 - t) * stress + t * sum_i r_i^-2 (|x_i| - r_i)^2.
 // [[Rcpp::export]]
 NumericMatrix stress_radii(NumericMatrix y, NumericMatrix W, NumericMatrix D,
                            NumericVector r, NumericVector tseq) {
-  const int n = y.nrow();
-  const int m = tseq.size();
+  const int n = y.nrow(), dim = 2;
+  std::vector<double> x = to_row_major(y), xnew(n * dim);
+  const std::vector<double> wsum = row_sums(W);
+  double acc[2];
 
-  NumericMatrix x = clone(y);
-
-  NumericVector wsum(n);
-  for (int i = 0; i < n; ++i) {
-    double s = 0.0;
-    for (int j = 0; j < n; ++j) s += W(i, j);
-    wsum[i] = s;
-  }
-
-  NumericVector rpow(n);
-  for (int i = 0; i < n; ++i) {
-    const double ri = r[i];
-    rpow[i] = 1.0 / (ri * ri);
-  }
-
-  NumericMatrix xnew(n, 2);
-
-  for (int s = 0; s < m; ++s) {
+  for (int s = 0; s < tseq.size(); ++s) {
     const double t = tseq[s];
-    std::fill(xnew.begin(), xnew.end(), 0.0);
-
     for (int i = 0; i < n; ++i) {
-      const double xi0 = x(i, 0), xi1 = x(i, 1);
-
-      const double inv_ai = safe_inv_dist(xi0, xi1, 1e-10);
-
-      double acc0 = 0.0, acc1 = 0.0;
-
-      for (int j = 0; j < n; ++j) {
-        if (i == j) continue;
-
-        const double xj0 = x(j, 0), xj1 = x(j, 1);
-        const double dx = xi0 - xj0;
-        const double dy = xi1 - xj1;
-        const double inv_bij = safe_inv_dist(dx, dy, 1e-10);
-
-        const double wij = W(i, j);
-        const double dij = D(i, j);
-
-        if (inv_bij != 0.0) {
-          acc0 += (1.0 - t) * wij * (xj0 + dij * dx * inv_bij);
-          acc1 += (1.0 - t) * wij * (xj1 + dij * dy * inv_bij);
-        } 
-
-        acc0 += t * rpow[i] * (r[i] * xi0 * inv_ai);
-        acc1 += t * rpow[i] * (r[i] * xi1 * inv_ai);
+      acc[0] = acc[1] = 0.0;
+      guttman_row(x, i, n, dim, &W(0, i), &D(0, i), 1.0 - t, acc);
+      const double xi0 = x[i * dim], xi1 = x[i * dim + 1];
+      const double norm = std::sqrt(xi0 * xi0 + xi1 * xi1);
+      const double rpow = 1.0 / (r[i] * r[i]);
+      if (norm > 1e-10) {
+        acc[0] += t * rpow * r[i] * xi0 / norm;
+        acc[1] += t * rpow * r[i] * xi1 / norm;
       }
-
-      const double denom = (1.0 - t) * wsum[i] + t * rpow[i];
-      xnew(i, 0) = acc0 / denom;
-      xnew(i, 1) = acc1 / denom;
+      const double denom = (1.0 - t) * wsum[i] + t * rpow;
+      xnew[i * dim] = acc[0] / denom;
+      xnew[i * dim + 1] = acc[1] / denom;
     }
-
-    x = clone(xnew);
+    x.swap(xnew);
   }
-
-  return x;
-}
-
-// [[Rcpp::export]]
-NumericMatrix stress_focus(NumericMatrix y, NumericMatrix W, NumericMatrix D,
-                           NumericMatrix Z, NumericVector tseq, int iter,
-                           double tol) {
-  const int n = y.nrow();
-  const int m = tseq.size();
-
-  NumericMatrix x = clone(y);
-
-  NumericVector wsum(n), zsum(n);
-  for (int i = 0; i < n; ++i) {
-    double sw = 0.0, sz = 0.0;
-    for (int j = 0; j < n; ++j) {
-      sw += W(i, j);
-      sz += Z(i, j);
-    }
-    wsum[i] = sw;
-    zsum[i] = sz;
-  }
-
-  double stress_old = stress2d(x, W, D);
-  NumericMatrix xnew(n, 2);
-
-  for (int s = 0; s < m; ++s) {
-    const double t = tseq[s];
-
-    for (int k = 0; k < iter; ++k) {
-      std::fill(xnew.begin(), xnew.end(), 0.0);
-
-      for (int i = 0; i < n; ++i) {
-        const double xi0 = x(i, 0), xi1 = x(i, 1);
-        double acc0 = 0.0, acc1 = 0.0;
-
-        for (int j = 0; j < n; ++j) {
-          if (i == j) continue;
-
-          const double xj0 = x(j, 0), xj1 = x(j, 1);
-          const double dx = xi0 - xj0;
-          const double dy = xi1 - xj1;
-          const double invd = safe_inv_dist(dx, dy, 1e-10);
-
-          const double wij = (1.0 - t) * W(i, j) + t * Z(i, j);
-          if (invd == 0.0) continue;
-
-          const double dij = D(i, j);
-          acc0 += wij * (xj0 + dij * dx * invd);
-          acc1 += wij * (xj1 + dij * dy * invd);
-        }
-
-        const double denom = (1.0 - t) * wsum[i] + t * zsum[i];
-        xnew(i, 0) = acc0 / denom;
-        xnew(i, 1) = acc1 / denom;
-      }
-
-      const double stress_newW = stress2d(xnew, W, D);
-      const double stress_newZ = stress2d(xnew, Z, D);
-      const double stress_new  = (1.0 - t) * stress_newW + t * stress_newZ;
-
-      x = clone(xnew);
-
-      if (stress_old <= 0.0) break;
-      const double eps = (stress_old - stress_new) / stress_old;
-      if (eps <= tol) break;
-
-      stress_old = stress_new;
-    }
-  }
-
-  return x;
+  return from_row_major(x, n, dim);
 }
