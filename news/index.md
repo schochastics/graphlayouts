@@ -1,16 +1,61 @@
 # Changelog
 
-## graphlayouts 1.2.5.9000
+## graphlayouts 1.3.0
+
+### New features
 
 - added
-  [`layout_igraph_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md)
-- fixed the `layout_igraph_*()` functions failing for graphs without
-  vertex attributes
-- added
-  [`layout_with_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md),
+  [`layout_with_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md)
+  and
+  [`layout_igraph_spx()`](https://schochastics.github.io/graphlayouts/reference/layout_spx.md),
   a stress layout with an additional penalty for edge crossings
   (“Stress-Plus-X”, Devkota et al. 2019)
   ([\#79](https://github.com/schochastics/graphlayouts/issues/79))
+- [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
+  supports edge weights (interpreted as edge lengths, as in
+  [`layout_with_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_stress.md))
+- [`layout_with_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
+  and
+  [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
+  support disconnected graphs (new argument `bbox`)
+- [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
+  gains a `tol` argument and stops when the stress converges
+
+### Changes in layout results
+
+- [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md):
+  fixed the max-prefix Jaccard reweighting, which ignored each node’s
+  top-ranked neighbour and produced wrong edge weights. Backbones and
+  backbone layouts differ from earlier versions. `backbone` edge ids are
+  returned as integers
+- [`layout_with_centrality()`](https://schochastics.github.io/graphlayouts/reference/layout_centrality.md):
+  the radial constraint was weighted n-1 times too strongly during
+  optimization. Layouts differ from earlier versions
+- [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md):
+  the old stopping rule ignored nodes with negative coordinates and
+  usually ran all `iter` iterations. The layout is now centred at the
+  origin
+- [`layout_with_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
+  and
+  [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
+  sample pivots with a fixed seed, so layouts are reproducible; the
+  user’s RNG state is restored
+- the initial MDS layout of small graphs (n \<= 100) in stress layouts
+  now uses the weighted distances
+
+### Bug fixes
+
+- fixed
+  [`layout_with_fixed_coords()`](https://schochastics.github.io/graphlayouts/reference/layout_fixed_coords.md),
+  which moved the fixed coordinates and never updated the free ones
+- stress layouts give an informative error for zero edge weights instead
+  of returning `NaN` coordinates
+- fixed a spurious warning for stress layouts of graphs with two nodes
+- fixed the `layout_igraph_*()` functions failing for graphs without
+  vertex attributes
+- [`layout_igraph_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
+  now passes `D` on to
+  [`layout_with_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
 - [`draw_circle()`](https://schochastics.github.io/graphlayouts/reference/draw_circle.md)
   and
   [`annotate_circle()`](https://schochastics.github.io/graphlayouts/reference/annotate_circle.md)
@@ -18,57 +63,25 @@
   [`ggplot2::aes_()`](https://ggplot2.tidyverse.org/reference/aes_.html),
   which triggered deprecation warnings
   ([\#103](https://github.com/schochastics/graphlayouts/issues/103))
-- fixed a bug in
-  [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md)
-  where the max-prefix Jaccard reweighting ignored each node’s
-  top-ranked neighbour, producing wrong edge weights and therefore a
-  different backbone. Backbone layouts will change compared to earlier
-  versions
-- [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md)
-  is considerably faster: neighbour ranking and the union of maximum
-  spanning trees are now computed in C++. `backbone` edge ids are
-  returned as integers
-- fixed
-  [`layout_with_fixed_coords()`](https://schochastics.github.io/graphlayouts/reference/layout_fixed_coords.md),
-  which moved the fixed coordinates and never updated the free ones
-- fixed
-  [`layout_with_centrality()`](https://schochastics.github.io/graphlayouts/reference/layout_centrality.md):
-  the radial constraint was weighted n-1 times too strongly during
-  optimization. Layouts will change compared to earlier versions
-- stress layouts now give an informative error for zero edge weights
-  instead of returning `NaN` coordinates
-- fixed a spurious warning for stress layouts of graphs with two nodes
-- the initial MDS layout of small graphs (n \<= 100) now uses the
-  weighted distances
-- stress majorization is 2-6x faster: all stress layouts now share one
-  C++ kernel that reads matrices in memory order and computes stress
-  during the update step
-- [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
-  now stops when the stress converges (new argument `tol`). The old
-  stopping rule ignored nodes with negative coordinates and usually ran
-  all `iter` iterations. The layout is centred at the origin
-- [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
-  is much faster on large graphs: computing the pivot weights is no
-  longer quadratic in the number of nodes (100,000 nodes: 55s -\> 1.6s)
-- [`layout_with_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
-  and
-  [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
-  support disconnected graphs (new argument `bbox`)
-- [`layout_with_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
-  and
-  [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
-  sample pivots with a fixed seed, so layouts are reproducible; the
-  user’s RNG state is restored
 - [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
   no longer triggers igraph’s
   [`as_adj()`](https://r.igraph.org/reference/as_adj.html) deprecation
   warning
-- [`layout_igraph_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
-  now passes `D` on to
-  [`layout_with_pmds()`](https://schochastics.github.io/graphlayouts/reference/layout_pmds.md)
+
+### Performance
+
+- stress majorization is 2-6x faster: all stress layouts now share one
+  C++ kernel that reads matrices in memory order and computes stress
+  during the update step
 - [`layout_with_sparse_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_sparse_stress.md)
-  supports edge weights (interpreted as edge lengths, as in
-  [`layout_with_stress()`](https://schochastics.github.io/graphlayouts/reference/layout_stress.md))
+  is much faster on large graphs: computing the pivot weights is no
+  longer quadratic in the number of nodes (100,000 nodes: 55s -\> 1.6s)
+- [`layout_as_backbone()`](https://schochastics.github.io/graphlayouts/reference/layout_backbone.md)
+  is considerably faster: neighbour ranking and the union of maximum
+  spanning trees are now computed in C++
+
+### Dependencies
+
 - graphlayouts no longer depends on RcppArmadillo
 
 ## graphlayouts 1.2.5
