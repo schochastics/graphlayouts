@@ -62,7 +62,7 @@ The layout_igraph_* function should not be used directly. It is only used as an 
 \examples{
 library(igraph)
 set.seed(12)
-g <- sample_bipartite(10, 5, "gnp", 0.5)
+g <- sample_bipartite_gnp(10, 5, 0.5)
 fxy <- cbind(c(rep(0, 10), rep(1, 5)), NA)
 xy <- layout_with_fixed_coords(g, fxy)
 }

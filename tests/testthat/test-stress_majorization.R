@@ -193,7 +193,7 @@ test_that("it works on undirected connected graph", {
 })
 
 test_that("it works on undirected disconnected graph", {
-  g <- igraph::graph.full(5) + igraph::graph.full(5)
+  g <- igraph::make_full_graph(5) + igraph::make_full_graph(5)
   expect_silent(
     r <- layout_with_stress(g)
   )
@@ -236,7 +236,7 @@ test_that("it works on an undirected graph of two connected dyads with 5 isolate
 })
 
 test_that("it works on undirected disconnected graph", {
-  g <- igraph::graph.full(5) + igraph::graph.full(5)
+  g <- igraph::make_full_graph(5) + igraph::make_full_graph(5)
   expect_silent(
     r <- layout_with_stress3D(g)
   )
@@ -256,7 +256,7 @@ test_that("it works on undirected connected graphs", {
 
 
 test_that("it fails for disconnected graphs", {
-  expect_error(layout_with_focus(igraph::graph.empty(n = 10, directed = FALSE)))
+  expect_error(layout_with_focus(igraph::make_empty_graph(n = 10, directed = FALSE)))
 })
 
 context("Test layout_with_centrality() on connected graphs")
@@ -272,7 +272,7 @@ test_that("it works on undirected connected graphs", {
 
 
 test_that("it fails for disconnected graphs", {
-  expect_error(layout_with_centrality(igraph::graph.empty(
+  expect_error(layout_with_centrality(igraph::make_empty_graph(
     n = 10,
     directed = FALSE
   )))
@@ -323,11 +323,11 @@ test_that("it works on undirected disconnected graph", {
 
 context("Test layout_with_*_grouped()")
 test_that("grouped layouts work", {
-  g <- igraph::graph.full(10)
+  g <- igraph::make_full_graph(10)
   grp <- rep(c(1, 2), each = 5)
   expect_is(layout_with_focus_group(g, v = 1, grp), "matrix")
 
-  g <- igraph::graph.star(10)
+  g <- igraph::make_star(10)
   grp <- rep(c(1, 2), each = 5)
   expect_is(
     layout_with_centrality_group(g, cent = igraph::degree(g), grp),
@@ -341,30 +341,30 @@ test_that("test errors in stress layouts", {
   expect_error(layout_with_stress3D(5))
   expect_error(layout_with_focus(5))
 
-  expect_error(layout_with_focus(igraph::graph.full(5)))
-  expect_error(layout_with_centrality(igraph::graph.full(5)))
+  expect_error(layout_with_focus(igraph::make_full_graph(5)))
+  expect_error(layout_with_centrality(igraph::make_full_graph(5)))
 
   expect_error(layout_with_constrained_stress(
-    igraph::graph.full(5),
+    igraph::make_full_graph(5),
     fixdim = "z"
   ))
   expect_error(layout_with_constrained_stress(
-    igraph::graph.full(5),
+    igraph::make_full_graph(5),
     fixdim = "x"
   ))
 
-  expect_error(layout_with_focus_group(igraph::graph.full(5)))
-  expect_error(layout_with_centrality_group(igraph::graph.full(5)))
-  expect_error(layout_with_focus_group(igraph::graph.full(5), v = 2))
+  expect_error(layout_with_focus_group(igraph::make_full_graph(5)))
+  expect_error(layout_with_centrality_group(igraph::make_full_graph(5)))
+  expect_error(layout_with_focus_group(igraph::make_full_graph(5), v = 2))
   expect_error(layout_with_centrality_group(
-    igraph::graph.full(5),
+    igraph::make_full_graph(5),
     cent = igraph::degree(g)
   ))
 })
 
 test_that("layout_with_fixed_nodes works", {
   set.seed(12)
-  g <- sample_bipartite(10, 5, "gnp", 0.5)
+  g <- sample_bipartite_gnp(10, 5, 0.5)
   fxy <- cbind(c(rep(0, 10), rep(1, 5)), NA)
   expect_silent(
     r <- layout_with_fixed_coords(g, fxy)

@@ -97,7 +97,7 @@ degree_lvl <- function(g) {
       "level information should be stored in a vertex attribute called 'lvl'"
     )
   }
-  A <- igraph::as_adj(g, "both", sparse = FALSE)
+  A <- igraph::as_adjacency_matrix(g, "both", sparse = FALSE)
   lvl_mat <- outer(igraph::V(g)$lvl, igraph::V(g)$lvl, function(x, y) x == y)
   cent <- rbind(rowSums(A * lvl_mat), rowSums(A * !lvl_mat))
   rownames(cent) <- c("intra", "inter")
@@ -144,7 +144,7 @@ optim_rotation <- function(g, xyz) {
 }
 
 optim_level <- function(g, lvl, xy) {
-  A <- igraph::as_adj(g, "both")
+  A <- igraph::as_adjacency_matrix(g, "both")
   Ainter <- A[igraph::V(g)$lvl != lvl, igraph::V(g)$lvl == lvl]
   adjList <- apply(Ainter, 1, function(x) which(x == 1))
 
