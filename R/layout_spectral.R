@@ -29,7 +29,7 @@ layout_with_eigen <- function(g, type = "laplacian", ev = "smallest") {
   }
   if (igraph::is_directed(g)) {
     warning("g is directed. undirected version is used for the layout.")
-    g <- igraph::as.undirected(g)
+    g <- igraph::as_undirected(g)
   }
   if (!type %in% c("laplacian", "adjacency")) {
     stop("type must be one of 'laplacian' or 'adjacency'")
@@ -39,7 +39,7 @@ layout_with_eigen <- function(g, type = "laplacian", ev = "smallest") {
   }
   n <- igraph::vcount(g)
   if (type == "adjacency") {
-    A <- igraph::as_adj(g, type = "both")
+    A <- igraph::as_adjacency_matrix(g, type = "both")
   } else {
     A <- igraph::laplacian_matrix(g)
   }
