@@ -91,9 +91,7 @@ supports the layout.
 ``` r
 library(igraph)
 set.seed(12)
-g <- sample_bipartite(10, 5, "gnp", 0.5)
-#> Warning: `sample_bipartite()` was deprecated in igraph 2.2.0.
-#> ℹ Please use `sample_bipartite_gnp()` instead.
+g <- sample_bipartite_gnp(10, 5, 0.5)
 fxy <- cbind(c(rep(0, 10), rep(1, 5)), NA)
 xy <- layout_with_fixed_coords(g, fxy)
 ```

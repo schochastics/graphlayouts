@@ -1,6 +1,14 @@
 # Changelog
 
+## graphlayouts 1.3.1
+
+- replaced functions deprecated in igraph and removed in igraph 3.0.0
+  ([\#112](https://github.com/schochastics/graphlayouts/issues/112)).
+  Requires igraph \>= 2.1.0
+
 ## graphlayouts 1.3.0
+
+CRAN release: 2026-12-01
 
 ### New features
 
